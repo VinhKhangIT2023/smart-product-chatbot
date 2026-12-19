@@ -1,0 +1,5 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cần đăng nhập lại</title><link rel="stylesheet" th:href="@{/css/app.css}"><script th:src="@{/js/account.js}" defer></script></head>
+<body class="auth-page"><th:block th:replace="~{fragments/layout :: header}"></th:block>
+<main id="main-content" tabindex="-1"><section class="auth-result"><p class="eyebrow">THÔNG BÁO · 401</p><h1>Cần đăng nhập lại</h1><p>Phiên chưa được xác thực hoặc đã hết hiệu lực. Đăng nhập để tiếp tục xem dữ liệu của bạn.</p><div class="auth-links"><a class="button button-primary" th:href="@{/auth/login}">Đăng nhập</a><a class="button button-secondary" th:if="${!ui.restricted}" th:href="@{/}">Về cửa hàng</a></div></section></main>
+<footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

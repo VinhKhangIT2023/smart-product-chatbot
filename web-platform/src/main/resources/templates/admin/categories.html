@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quản lý danh mục</title><link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<th:block th:replace="~{fragments/layout :: header}"></th:block>
+<div class="role-shell catalog-admin-shell">
+<aside th:replace="~{fragments/layout :: sidebar('admin')}"></aside>
+<main id="main-content" tabindex="-1" class="catalog-admin">
+<div class="catalog-heading">
+  <h1>Quản lý danh mục</h1>
+  <a class="button button-secondary" th:href="@{/admin/products}">Về sản phẩm</a>
+</div>
+<p class="notice" role="status" th:if="${categoryArchived}">Đã xóa danh mục khỏi catalog. Gợi ý AI sẽ cập nhật sau khi đồng bộ.</p>
+<form class="catalog-panel catalog-filters" method="get" th:action="@{/admin/categories}">
+  <label>Tìm danh mục<input name="keyword" maxlength="200" th:value="${keyword}"></label>
+  <label>Hiển thị<select name="archived">
+    <option value="false" th:selected="${!archived}">Đang sử dụng</option>
+    <option value="true" th:selected="${archived}">Đã xóa</option>
+  </select></label>
+  <div class="catalog-actions"><button>Áp dụng</button></div>
+</form>
+<div class="catalog-table-scroll catalog-panel" tabindex="0" role="region" aria-label="Bảng danh mục">
+<table class="catalog-table">
+  <thead><tr><th scope="col">Danh mục</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr></thead>
+  <tbody>
+  <tr th:each="category : ${categories}">
+    <td th:text="${category.displayPath()}"></td>
+    <td th:text="${category.archived ? 'Đã xóa' : (category.state == 'PENDING' ? 'Chờ công bố' : 'Đã công bố')}"></td>
+    <td><a th:unless="${category.archived}" class="button button-secondary"
+           th:href="@{/admin/categories/{id}/archive(id=${category.category_id})}">Xóa danh mục</a></td>
+  </tr>
+  <tr th:if="${#lists.isEmpty(categories)}"><td colspan="3">Không tìm thấy danh mục phù hợp.</td></tr>
+  </tbody>
+</table>
+</div>
+<nav class="catalog-pagination" aria-label="Phân trang">
+  <span th:text="|Trang ${page + 1}|"></span>
+  <a class="button button-secondary" th:if="${page > 0}" th:href="@{/admin/categories(keyword=${keyword},archived=${archived},page=${page - 1})}">Trang trước</a>
+  <a class="button button-secondary" th:if="${hasNext}" th:href="@{/admin/categories(keyword=${keyword},archived=${archived},page=${page + 1})}">Trang sau</a>
+</nav>
+</main>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

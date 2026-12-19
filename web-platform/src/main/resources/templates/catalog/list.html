@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sản phẩm của shop</title><link rel="stylesheet" th:href="@{/css/app.css}"><script th:src="@{/js/catalog.js}" defer></script><script th:src="@{/js/purchase.js}" defer></script><script th:src="@{/js/cart.js}" defer></script><meta name="purchase-csrf" th:content="${_csrf.token}" th:attr="data-header=${_csrf.headerName}"></head>
+<body class="c3-storefront catalog-page" data-catalog-endpoint="list"><th:block th:replace="~{fragments/layout :: header}"></th:block>
+<main id="main-content" tabindex="-1"><nav class="breadcrumb" aria-label="Đường dẫn"><a th:href="@{/}">Trang chủ</a><span>/ Sản phẩm</span></nav><h1>Sản phẩm của shop</h1><p class="section-caption">Khám phá những lựa chọn cho không gian sống của bạn.</p>
+<section class="catalog-assist" aria-labelledby="catalog-assist-title">
+  <div><h2 id="catalog-assist-title"><span aria-hidden="true">✦</span> Chưa biết chọn gì? Hỏi trợ lý AI</h2>
+    <p>Chia sẻ nhu cầu và ngân sách để được tư vấn lựa chọn.</p>
+    <div class="assist-topics" aria-label="Gợi ý nhu cầu"><span>Quà tặng vừa ngân sách</span><span>Đồ dùng cho nhà mới</span><span>Sắp xếp không gian sống</span></div>
+  </div><a class="button" th:href="@{/chat}"><span aria-hidden="true">✦</span> Mở tư vấn AI</a>
+</section>
+<div class="catalog-workspace">
+<aside class="catalog-filter-panel" aria-labelledby="catalog-filter-title">
+<form method="get" th:action="@{/products}" class="catalog-filters"><h2 id="catalog-filter-title" tabindex="-1">Lọc sản phẩm</h2>
+<label for="catalog-keyword">Từ khóa<input id="catalog-keyword" name="keyword" maxlength="200" th:value="${filter.keyword}" type="search" placeholder="Tên sản phẩm bạn cần tìm"></label>
+<label for="catalog-category">Danh mục<select id="catalog-category" name="category_id"><option value="">Tất cả danh mục</option><option th:each="category : ${catalog.categories}" th:value="${category.category_id}" th:text="${category.displayPath()}" th:selected="${category.category_id == filter.categoryId}"></option></select></label>
+<fieldset class="catalog-price-filter"><legend>Khoảng giá (VND)</legend><div class="catalog-price-inputs"><label for="catalog-min">Từ<input id="catalog-min" name="min_price_vnd" type="number" min="0" step="1" th:value="${filter.minPrice}"></label><label for="catalog-max">Đến<input id="catalog-max" name="max_price_vnd" type="number" min="0" step="1" th:value="${filter.maxPrice}"></label></div></fieldset>
+<input type="hidden" name="size" th:value="${filter.size}"><button type="submit">Áp dụng bộ lọc</button><a class="plain-link" th:href="@{/products(size=${filter.size})}">Xóa bộ lọc</a></form></aside>
+<section class="catalog-results" aria-label="Kết quả sản phẩm">
+<div class="catalog-toolbar" th:if="${catalog.generation_id != null}">
+  <p class="catalog-result"><strong th:text="${catalog.total}"></strong> sản phẩm<span th:text="|Hiển thị ${#lists.size(catalog.items)} sản phẩm trên trang này|"></span></p>
+  <a class="catalog-edit-filter" href="#catalog-filter-title">Điều chỉnh bộ lọc</a>
+</div>
+<div class="catalog-active-filters" aria-label="Bộ lọc đang áp dụng" th:if="${!#strings.isEmpty(filter.keyword) or filter.categoryId != null or filter.minPrice != null or filter.maxPrice != null}">
+  <span class="filter-chip" th:if="${!#strings.isEmpty(filter.keyword)}" th:text="|Từ khóa: ${filter.keyword}|"></span>
+  <th:block th:each="category : ${catalog.categories}"><span class="filter-chip" th:if="${category.category_id == filter.categoryId}" th:text="${category.displayPath()}"></span></th:block>
+  <span class="filter-chip" th:if="${filter.minPrice != null}" th:text="|Từ ${filter.minPrice} VND|"></span>
+  <span class="filter-chip" th:if="${filter.maxPrice != null}" th:text="|Đến ${filter.maxPrice} VND|"></span>
+</div>
+<section th:if="${catalog.generation_id == null}" class="empty-state" role="status"><h2>Danh mục đang được chuẩn bị</h2><p>Sản phẩm chưa được công bố. Bạn có thể quay lại sau để xem danh mục của shop.</p></section>
+<p th:if="${catalog.publication_state == 'SWITCHING'}" class="notice" role="status">Danh mục đang cập nhật; bạn vẫn có thể xem sản phẩm.</p>
+<section th:if="${catalog.generation_id != null and #lists.isEmpty(catalog.items)}" class="empty-state" role="status"><h2 th:text="${catalog.total == 0 ? 'Không tìm thấy sản phẩm phù hợp' : 'Trang này không có sản phẩm'}"></h2><p>Thử đổi điều kiện lọc hoặc quay về trang đầu.</p><a class="button button-secondary" th:href="@{/products(keyword=${filter.keyword},category_id=${filter.categoryId},min_price_vnd=${filter.minPrice},max_price_vnd=${filter.maxPrice},size=${filter.size})}">Về trang đầu kết quả</a></section>
+<div class="product-grid"><th:block th:each="product : ${catalog.items}"><article th:replace="~{fragments/catalog :: card(${product})}"></article></th:block></div>
+<nav aria-label="Trang sản phẩm" class="pagination" th:if="${catalog.generation_id != null}"><a class="button button-secondary" rel="prev" th:if="${filter.page > 0}" th:href="@{/products(keyword=${filter.keyword},category_id=${filter.categoryId},min_price_vnd=${filter.minPrice},max_price_vnd=${filter.maxPrice},page=${filter.page - 1},size=${filter.size})}">Trang trước</a><span th:text="|Trang ${filter.page + 1}|"></span><a class="button button-secondary" rel="next" th:if="${(filter.page + 1L) * filter.size < catalog.total}" th:href="@{/products(keyword=${filter.keyword},category_id=${filter.categoryId},min_price_vnd=${filter.minPrice},max_price_vnd=${filter.maxPrice},page=${filter.page + 1},size=${filter.size})}">Trang sau</a></nav>
+</section></div>
+</main><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

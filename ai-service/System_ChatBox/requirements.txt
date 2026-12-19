@@ -1,0 +1,13 @@
+# Verified 2026-10-09 on Windows AMD64 / Python 3.14.6.
+# Full wheel/hash lock: requirements-win-py314.lock.txt.
+fastapi==0.143.0
+uvicorn==0.54.0
+pydantic==2.14.0
+python-dotenv==1.2.4
+openai==3.27.0
+sqlalchemy==2.1.4
+pymysql==1.2.3
+pandas==3.0.6
+sentence-transformers==6.1.0
+chromadb==1.5.9
+numpy==2.5.3

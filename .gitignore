@@ -1,34 +1,43 @@
-System_ChatBox/.env
-.env
-*.env
+# Local secrets and environment files
+**/.env
+**/.env.*
+!**/.env.example
 
-Dataset/
+# Virtual environments
+**/.venv/
+**/venv/
+**/node_modules/
 
-# ---- Data sinh ra từ build_vector_index.py — tự tạo lại được ----
-System_ChatBox/chroma_db/
-chroma_db/
+# Build outputs, caches, and runtime artifacts
+**/target/
+**/build/
+**/dist/
+**/tmp/
+**/__pycache__/
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+**/.cache/
+**/chroma_db/
+**/category_index_db/
+**/runtime-artifacts/
 
-# ---- Data sinh ra từ build_category_index.py — tự tạo lại được ----
-# (chỉ mục vector RIÊNG cho tên category, khác chroma_db/ ở trên — xem
-# category_mapper.py / build_category_index.py để biết vì sao tách path)
-System_ChatBox/category_index_db/
-category_index_db/
+# Private keys and keystores
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/*.jks
+**/*.keystore
 
-# ---- Cache Python thông thường ----
-__pycache__/
-*.pyc
-*.pyo
-.pytest_cache/
+# Local databases and logs
+**/*.sqlite
+**/*.sqlite3
+**/*.db
+**/*.log
 
-# ---- Virtual environment (nếu tạo sau này) ----
-venv/
-env/
-*.egg-info/
-
-# ---- Cache model embedding (Hugging Face), nếu vô tình nằm trong project ----
-.cache/
-
-# ---- File tạm của hệ điều hành/editor ----
-.DS_Store
-Thumbs.db
-*.swp
+# OS and IDE files
+**/.DS_Store
+**/Thumbs.db
+**/.idea/
+**/.vscode/

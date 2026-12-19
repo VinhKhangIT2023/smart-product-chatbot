@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Kết quả thanh toán VNPAY</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+  <script th:src="@{/js/payment-result.js}" defer></script>
+</head>
+<body class="purchase-page">
+  <th:block th:replace="~{fragments/layout :: header}"></th:block>
+  <main id="main-content" class="payment-result" tabindex="-1">
+    <section id="payment-result-card" class="purchase-card" th:attr="data-state=${result.state().name()},data-status-url=@{/api/orders/{id}/payment-result(id=${result.order_id()})}">
+      <div class="payment-result-status" aria-live="polite" aria-atomic="true">
+        <div data-payment-state="SUCCEEDED" th:hidden="${result.state().name() != 'SUCCEEDED'}">
+          <span class="payment-result-icon" aria-hidden="true">✓</span>
+          <h1>Thanh toán thành công</h1>
+          <p>Đơn hàng của bạn đã sẵn sàng để xử lý.</p>
+        </div>
+        <div data-payment-state="WAITING" th:hidden="${result.state().name() != 'WAITING'}">
+          <span class="payment-result-icon" aria-hidden="true">…</span>
+          <h1>Đang xác nhận thanh toán</h1>
+          <p>Website đang chờ kết quả từ VNPAY. Vui lòng chưa thanh toán lại.</p>
+        </div>
+        <div data-payment-state="FAILED" th:hidden="${result.state().name() != 'FAILED'}">
+          <span class="payment-result-icon" aria-hidden="true">×</span>
+          <h1>Thanh toán không thành công</h1>
+          <p>Xem chi tiết đơn để biết các bước tiếp theo.</p>
+        </div>
+        <div data-payment-state="EXCEPTION" th:hidden="${result.state().name() != 'EXCEPTION'}">
+          <span class="payment-result-icon" aria-hidden="true">!</span>
+          <h1>Đã thanh toán, đơn cần được kiểm tra</h1>
+          <p>Cửa hàng cần kiểm tra để tiếp tục xử lý. Bạn có thể theo dõi với mã đơn bên dưới.</p>
+        </div>
+      </div>
+      <dl class="payment-result-summary">
+        <div><dt>Mã đơn</dt><dd th:text="${result.order_id()}"></dd></div>
+        <div><dt>Số tiền</dt><dd th:text="|${amount} ₫|"></dd></div>
+        <div><dt>Phương thức</dt><dd>VNPAY</dd></div>
+      </dl>
+      <p class="muted payment-result-demo">Giao dịch thử nghiệm</p>
+      <div class="payment-result-actions">
+        <a id="payment-result-reload" class="button button-secondary"
+           th:hidden="${result.state().name() != 'WAITING'}"
+           th:href="@{/account/orders/{id}/payment-result(id=${result.order_id()})}">Tải lại trạng thái</a>
+        <a class="button button-primary" th:href="@{/account/orders/{id}(id=${result.order_id()})}">Xem chi tiết đơn hàng</a>
+        <a class="button button-secondary" th:href="@{/products}">Tiếp tục mua sắm</a>
+      </div>
+    </section>
+    <p id="payment-result-update" role="status"></p>
+    <a id="payment-result-login" class="button button-primary" hidden
+       th:with="resultPath=@{/account/orders/{id}/payment-result(id=${result.order_id()})}"
+       th:href="@{/auth/login(next=${resultPath})}">Đăng nhập lại</a>
+  </main>
+  <footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

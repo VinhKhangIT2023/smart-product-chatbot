@@ -1,0 +1,41 @@
+{
+  "approved_scope": "User explicitly approved proceeding with the proposed conservative 0.028 USD accounting, web verification and latency optimization in this chat on 2026-11-20.",
+  "basis": "CONSERVATIVE_FULL_BOUND_NOT_PROVIDER_ACTUAL",
+  "evidence_sha256": "e7e88f6e72c7923ec1ca704f4508f73fe3633307b105f68a3e36e44299fba073",
+  "rows": [
+    [
+      "7cabb58e-8f85-464a-a5a8-7ff20b0fc0ea",
+      "32dda04b-06f4-47d3-8d2d-6265ea859dc1",
+      "extraction",
+      "0.014",
+      "DISPATCHED",
+      "cbe4dd34-5470-4e74-9ded-b087ec26aa54",
+      "2026-11-20",
+      "UNKNOWN",
+      "0.014",
+      null,
+      "CONTINUOUS-B-2026-10-17",
+      "2026-11-20T13:03:34.731141+00:00",
+      "2026-11-20",
+      null
+    ],
+    [
+      "80f41711-3204-415c-9847-22decaa5925d",
+      "557116cd-279a-4f76-9cbf-9a16f52f0a6f",
+      "extraction",
+      "0.014",
+      "DISPATCHED",
+      "bfa7f4cc-9740-4a16-b873-9aff643c0f2f",
+      "2026-11-20",
+      "UNKNOWN",
+      "0.014",
+      null,
+      "CONTINUOUS-B-2026-10-17",
+      "2026-11-20T13:07:51.306837+00:00",
+      "2026-11-20",
+      null
+    ]
+  ],
+  "schema": "dialogue-conservative-20261120-v1",
+  "total_usd": "0.028"
+}

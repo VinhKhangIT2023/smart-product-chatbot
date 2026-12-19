@@ -1,182 +1,212 @@
-# 🛍️ Smart Product Advisor Chatbot — CNTT-KLCN202
+# Smart Product Advisor — Conversational AI & Hybrid Retrieval Chatbot
 
-> Hệ thống tư vấn sản phẩm thông minh theo nhu cầu người dùng — chatbot hội thoại nhiều lượt, kiến trúc RAG kết hợp **Rule-based** (MySQL) + **AI Matching** (vector embedding, ChromaDB) + **LLM** (Qwen).
+A full-stack e-commerce product discovery platform for the **Home & Kitchen** domain (~15,700 products), combining a **FastAPI conversational AI recommendation service** with a **Spring Boot web storefront**.
 
-Đồ án khóa luận cử nhân CNTT, Khoa Công nghệ Thông tin — Trường Đại học Công Thương TP.HCM (mã đề tài `CNTT-KLCN202`, năm học 2026–2027).
+> **My Role (AI Engineer):** I designed and built the **AI Recommendation & Conversational Chatbot (`ai-service/`)**, including multi-turn dialogue state tracking, structured LLM need extraction, cross-lingual Vietnamese → English catalog grounding, two-stage hybrid retrieval (SQL + dense embeddings + BM25/RRF), local ONNX BGE reranking, and evidence-grounded LLM verification to prevent product hallucination.
 
 ---
 
-## ✨ Tính năng chính
+## Project Overview
 
-- **Hội thoại nhiều lượt có ngữ cảnh** — thu thập dần nhu cầu người dùng (loại sản phẩm, kích thước, giá, màu, thương hiệu...) qua nhiều lượt chat, không hỏi dồn một lúc.
-- **Lọc cứng theo quy tắc (Rule-based)** trên MySQL: category, khoảng giá, màu sắc (hỗ trợ sản phẩm nhiều màu qua `JSON_CONTAINS`), thương hiệu, kích thước sản phẩm (dung sai có thể cấu hình).
-- **Phân biệt ràng buộc bắt buộc vs. ưu tiên mềm** — "bắt buộc màu đỏ" sẽ loại sản phẩm không đúng màu; "ưu tiên màu đỏ" chỉ ảnh hưởng xếp hạng, không loại sản phẩm thiếu dữ liệu.
-- **AI Matching ngữ nghĩa (Tầng 2)** — xếp hạng lại tập ứng viên bằng cosine similarity trên vector embedding đa ngôn ngữ (`ChromaDB`), không cần gọi thêm LLM.
-- **Dịch thuộc tính tiếng Việt → dữ liệu catalog gốc tiếng Anh** — category (vector similarity + bảng gợi ý tay cho từ mơ hồ), màu sắc (bảng ánh xạ + taxonomy dùng chung với pipeline làm sạch dữ liệu), tiền tệ (VND ↔ USD theo tỷ giá cố định, minh bạch với người dùng).
-- **Gợi ý sản phẩm "gần nhất"** khi không có kết quả khớp tuyệt đối — nới từng tiêu chí một, ghi rõ sản phẩm lệch ở đâu, không bao giờ ngụ ý sản phẩm chưa khớp là đã khớp.
-- **Sinh phản hồi tự nhiên bằng LLM (Qwen)** — tách biệt hoàn toàn 2 vai trò: trích xuất nhu cầu (NeedExtractor) và sinh câu trả lời (ResponseService), đúng 2 lần gọi LLM/lượt chat, chỉ tư vấn dựa trên sản phẩm thật có trong hệ thống.
+Traditional keyword search struggles when shoppers express needs conversationally in Vietnamese (e.g., *"mình cần thảm trải sàn cho phòng khách 20m2, cỡ 150x220cm, ưu tiên màu xanh, tầm dưới 500k"*) against an English e-commerce catalog.
 
-## 🏗️ Kiến trúc
+This system bridges that gap with two decoupled services:
+- **`ai-service/` (Core Focus — Python / FastAPI):** Multi-turn RAG & hybrid recommendation chatbot that iteratively clarifies user needs, filters and ranks real catalog items, and generates grounded Vietnamese recommendations.
+- **`web-platform/` (Supporting Storefront — Java 17 / Spring Boot):** E-commerce web application with catalog management, MySQL persistence (Flyway migrations), and HTTP integration to the AI service.
 
-```
-User
+---
+
+## AI Chatbot Architecture
+
+```text
+User Message (Vietnamese, multi-turn)
  │
  ▼
-need_extractor.py ──(Qwen #1: trích JSON nhu cầu)──▶ session_manager.py
-                                                            │ (đủ thông tin?)
-                                                            ▼
-                                          ┌── rule_based_filter() [MySQL — Tầng 1: lọc cứng]
-                                          │        category / giá / màu / brand / kích thước
-                                          ▼
-                                   vector_search.py [ChromaDB — Tầng 2: AI Matching]
-                                          │        xếp hạng Top-K theo ngữ nghĩa
-                                          ▼
-                              (0 kết quả?) find_near_matches() [nới từng tiêu chí]
-                                          │
-                                          ▼
-                         generate_llm_reply() ──(Qwen #2: sinh câu trả lời tự nhiên)──▶ User
+┌───────────────────────────────────────────────────────────────────────────┐
+│ 1. Need Extraction & Constraint Separation (Qwen LLM #1, temperature=0)  │
+│    • Strict JSON schema with few-shot prompting (reasoning disabled)     │
+│    • Extracts slots: category, price_range, color, material, style,      │
+│      brand, size_space, product_size_text, free_text                     │
+│    • Separates hard constraints ("bắt buộc màu đỏ") vs. soft preferences │
+└─────────────────────────────────┬─────────────────────────────────────────┘
+                                  ▼
+┌───────────────────────────────────────────────────────────────────────────┐
+│ 2. Dialogue State Manager (session_manager.py / aiu04/dialogue.py)        │
+│    • Tracks cumulative slots, hard_constraint_slots & shown_product_ids   │
+│    • Decides next action: ASK_HARD_SLOT | ASK_SOFT_SLOT |                 │
+│      SEARCH_PRODUCTS | END_SESSION                                        │
+└─────────────────────────────────┬─────────────────────────────────────────┘
+                                  ▼  (when ready to search)
+┌───────────────────────────────────────────────────────────────────────────┐
+│ 3. Cross-Lingual Grounding (VI → EN Catalog Attributes)                   │
+│    • Category Mapper: ChromaDB vector similarity + curated word-boundary  │
+│      Vietnamese hints → 1,127 real English leaf_category values           │
+│    • Color Mapper: Shared taxonomy → standardized EN JSON color arrays    │
+│    • Size & Currency: Dimension parser (±20% tolerance) & VND ↔ USD       │
+└─────────────────────────────────┬─────────────────────────────────────────┘
+                                  ▼
+┌───────────────────────────────────────────────────────────────────────────┐
+│ 4. Two-Stage Hybrid Retrieval & Local Reranking                           │
+│    • Stage 1 (Hard SQL Filter — MySQL): filters by leaf_category, price,  │
+│      product dimensions, and hard-constrained color/brand                 │
+│    • Stage 2 (Semantic + Hybrid Ranking):                                 │
+│      - Dense embeddings: paraphrase-multilingual-MiniLM-L12-v2 (384-dim)  │
+│      - Lexical + Fusion: BM25 (k1=1.2, b=0.75) + RRF (k=60)               │
+│      - Injects soft preferences (style, material, free_text, soft color/  │
+│        brand) as ranking signals without dropping candidates              │
+│    • Stage 3 (Optional Cross-Encoder Reranker):                           │
+│      - Local FP32 ONNX BGE reranker (CPU via onnxruntime) with RAM gates  │
+│    • Fallback (Controlled Near-Match): relaxes 1 constraint at a time     │
+│      (never category) and attaches explicit mismatch reasons              │
+└─────────────────────────────────┬─────────────────────────────────────────┘
+                                  ▼
+┌───────────────────────────────────────────────────────────────────────────┐
+│ 5. Evidence-Grounded Verifier & Response Generation (Qwen LLM #2)         │
+│    • Strict JSON audit requiring verbatim quotes from catalog fields      │
+│      (exact / suitable / uncertain / conflict)                            │
+│    • Generates natural Vietnamese response grounded strictly in real SKUs │
+└───────────────────────────────────────────────────────────────────────────┘
 ```
 
-## 🧰 Công nghệ sử dụng
+---
 
-| Thành phần | Công nghệ |
-|---|---|
-| Backend | Python, FastAPI, Uvicorn |
-| Cơ sở dữ liệu có cấu trúc | MySQL (SQLAlchemy + PyMySQL) |
-| Vector Database | ChromaDB (lưu trên đĩa, persistent) |
-| Embedding model | `paraphrase-multilingual-MiniLM-L12-v2` (Sentence-Transformers) |
-| LLM | Qwen (qua OpenRouter, giao thức OpenAI-compatible) |
-| Khác | pandas, python-dotenv |
+## Key AI Engineering Highlights
 
-## 📁 Cấu trúc thư mục
+### 1. Decoupled LLM Pipeline (Extraction vs. Generation)
+- Separates **NeedExtractor** (`src/need_extractor.py`) from **ResponseService** (`main.py`, `src/few_shot_examples.py`), enforcing a predictable **2-LLM-call budget per turn**.
+- Extraction runs at `temperature=0` with few-shot examples and explicit JSON schema validation; malformed outputs never overwrite valid session state.
+- Distinguishes **hard constraints** (e.g., *"bắt buộc màu xanh"* → enforced in SQL) from **soft preferences** (e.g., *"ưu tiên màu xanh"* → passed as semantic ranking signals so products with incomplete metadata aren't unfairly dropped).
+- Explicitly separates **room/space size** (`size_space`, e.g., *"phòng khách 20m²"*) from **product dimensions** (`product_size_text`, e.g., *"thảm 150x220cm"*) so room area is never mistakenly applied as a product dimension filter.
 
+### 2. Cross-Lingual Attribute Mapping (Zero Extra LLM Calls)
+- **Category Mapping (`src/category_mapper.py`):** Maps Vietnamese product terms to real English `leaf_category` names (1,127 categories) using a dedicated ChromaDB index (`paraphrase-multilingual-MiniLM-L12-v2`) combined with a curated word-boundary Vietnamese hint table (`VI_CATEGORY_HINTS`) to fix short/ambiguous noun failures (e.g., *"nồi"*).
+- **Color & Size Normalization (`src/color_mapper.py`, `src/size_normalization.py`):** Uses a shared normalization taxonomy between data ingestion and runtime, querying multi-color products accurately via MySQL `JSON_CONTAINS(colors_json, ...)` and matching parsed 2D product dimensions within a configurable tolerance (`±20%`).
+
+### 3. Hybrid Retrieval & Local ONNX BGE Reranking
+- **Two-Stage Retrieval (`src/vector_search.py`, `integration/aiu03/retrieval.py`):** Filters first in MySQL to a compact candidate set, then fetches pre-computed 384-dim normalized embeddings by ID (ChromaDB / compact `.npy` artifacts) and fuses dense cosine similarity with **BM25 + Reciprocal Rank Fusion (RRF, `k=60`)**.
+- **Local ONNX Reranker (`integration/aiu06/bge.py`):** Supports CPU-based FP32 ONNX BGE cross-encoder reranking via `onnxruntime`, complete with SHA-256 model graph verification, memory budget checks (`GlobalMemoryStatusEx`), and warmup validation.
+- **Anti-Repetition & Transparent Near-Match Fallback:** Tracks `shown_product_ids` per session so follow-up turns surface fresh items. When strict filtering returns 0 results, `find_near_matches()` relaxes one constraint at a time (never `category`) and passes the exact mismatch reason to the LLM so it transparently informs the user.
+
+### 4. Hallucination Control & Verbatim Evidence Auditing
+- **Strict Verifier (`integration/aiu04/verifier.py`):** Audits top retrieved candidates against user slots using strict JSON parsing (rejecting duplicate keys, non-finite floats, or out-of-bounds payloads) and verifies that every `evidence` quote appears **verbatim** inside the product's catalog fields before accepting a product as `exact` or `suitable`.
+- **Budget & Guardrails (`src/development_budget.py`, `integration/aiu04/guard.py`):** Enforces per-turn deadlines, token/dispatch caps, and graceful degradation when external LLM providers or optional indexes are unavailable.
+
+---
+
+## Tech Stack
+
+| Layer | Technologies |
+| --- | --- |
+| **AI / NLP & Retrieval** | Python, `sentence-transformers` (`paraphrase-multilingual-MiniLM-L12-v2`), ChromaDB, NumPy, BM25 + RRF, ONNX Runtime (FP32 BGE Reranker) |
+| **LLM Integration** | Qwen (via OpenAI-compatible SDK — OpenRouter / Alibaba Cloud), Few-shot JSON Extraction, Evidence Verifier |
+| **AI Backend & Data** | FastAPI, Uvicorn, Pydantic, SQLAlchemy, PyMySQL, Pandas, MySQL 8 |
+| **Testing** | Python `unittest` (catalog matching, constraint normalization, verifier guardrails, ONNX/BGE & dialogue parity tests) |
+| **Web Storefront** | Java 17, Spring Boot 4.1.1, Maven Wrapper, Flyway, MySQL 8 |
+
+---
+
+## Repository Structure
+
+```text
+.
+├── ai-service/                         # Core AI Chatbot & Recommendation Service (My Focus)
+│   ├── System_ChatBox/
+│   │   ├── main.py                     # FastAPI entrypoint (/chat, /health) & 2-stage pipeline
+│   │   ├── src/
+│   │   │   ├── need_extractor.py       # LLM #1: structured slot & hard-constraint extraction
+│   │   │   ├── session_manager.py      # Multi-turn dialogue state & action policy
+│   │   │   ├── vector_search.py        # Stage 2: ChromaDB dense semantic ranking
+│   │   │   ├── category_mapper.py      # VI → EN leaf_category mapper (vector + hints)
+│   │   │   ├── color_mapper.py         # VI → EN color mapper & shared taxonomy
+│   │   │   ├── size_normalization.py   # Free-text product dimension parser
+│   │   │   ├── currency.py             # VND ↔ USD conversion utilities
+│   │   │   ├── few_shot_examples.py    # Conversational style & grounding prompts
+│   │   │   └── catalog_*.py            # Versioned catalog sync, validation & runtime binding
+│   │   ├── scripts/                    # Offline pipelines (MySQL import, ChromaDB index builders)
+│   │   ├── tools/                      # Dev diagnostics (Chroma inspector, Qwen & mapper tests)
+│   │   ├── tests/                      # Unit tests for matching, sync, budget & chat flow
+│   │   └── requirements.txt
+│   └── integration/                    # Hardened retrieval & verification engine
+│       ├── aiu03/                      # Compact MiniLM + BM25/RRF hybrid retrieval & query layer
+│       ├── aiu04/                      # Generation-bound dialogue engine & verbatim LLM verifier
+│       ├── aiu06/                      # Local FP32 ONNX BGE cross-encoder reranker & workers
+│       ├── aiu07/                      # Runtime guards, session policy & lifecycle management
+│       └── tests/                      # Integration & parity test suites
+│
+├── web-platform/                       # Java 17 / Spring Boot web storefront & Flyway migrations
+└── LICENSE                             # MIT License
 ```
-System_ChatBox/
-├── main.py                     # FastAPI app — điểm khởi chạy (entrypoint)
-│
-├── src/                        # Mã nguồn lõi — chạy MỖI LƯỢT CHAT thật
-│   ├── session_manager.py      #   DialogueService: quản lý phiên, quyết định hành động
-│   ├── need_extractor.py       #   NeedExtractor: trích slot nhu cầu (gọi Qwen #1)
-│   ├── few_shot_examples.py    #   Mẫu phong cách hội thoại cho ResponseService
-│   ├── vector_search.py        #   AI Matching: xếp hạng ngữ nghĩa (Tầng 2)
-│   ├── category_mapper.py      #   Dịch category VI → leaf_category EN thật
-│   ├── color_mapper.py         #   Dịch màu VI → màu chuẩn EN
-│   ├── color_normalization.py  #   Taxonomy màu dùng chung (cleaning + runtime)
-│   ├── currency.py             #   Quy đổi VND ↔ USD (tỷ giá cố định)
-│   └── size_normalization.py   #   Phân tích kích thước sản phẩm từ text tự do
-│
-├── scripts/                    # Chạy OFFLINE — build/nạp dữ liệu, không chạy mỗi lượt chat
-│   ├── import_to_mysql.py      #   Nạp catalog CSV vào MySQL
-│   ├── build_vector_index.py   #   Encode sản phẩm → ChromaDB (chroma_db/)
-│   └── build_category_index.py #   Encode tên category → ChromaDB (category_index_db/)
-│
-├── tools/                      # Công cụ dev/chẩn đoán — không thuộc luồng chat thật
-│   ├── inspect_chroma.py       #   Xem trực tiếp nội dung đã lưu trong ChromaDB
-│   ├── test_qwen_api.py        #   Kiểm tra kết nối Qwen API
-│   └── batch_test_category_mapper.py  # Kiểm tra hàng loạt chất lượng dịch category
-│
-├── chroma_db/                  # (tự sinh, gitignore) vector sản phẩm
-├── category_index_db/          # (tự sinh, gitignore) vector tên category
-├── venv/                       # (gitignore) môi trường ảo Python
-├── .env / .env.example
-├── requirements.txt
-└── .gitignore
-```
 
-## 🚀 Bắt đầu
+---
 
-### Yêu cầu
+## Getting Started (AI Service)
 
-- Python 3.11+ (khuyến nghị — một số bản Python rất mới như 3.14 có thể gặp xung đột với `torch`/`sentence-transformers`)
-- MySQL Server đang chạy
-- API key Qwen (qua [OpenRouter](https://openrouter.ai) hoặc Alibaba Cloud)
+> **Note:** Raw catalog CSV datasets, generated ChromaDB indexes, ONNX model weights, and API keys are excluded from Git.
 
-### Cài đặt
+### 1. Setup Environment
 
 ```bash
-# 1. Clone repo
-git clone <repo-url>
-cd System_ChatBox
+cd ai-service/System_ChatBox
+python -m venv .venv
 
-# 2. Tạo và kích hoạt môi trường ảo
-python -m venv venv
-venv\Scripts\activate        # Windows
-source venv/bin/activate     # macOS/Linux
+# Windows
+.venv\Scripts\activate
+# macOS / Linux
+source .venv/bin/activate
 
-# 3. Cài thư viện
 pip install -r requirements.txt
-```
-
-### Cấu hình
-
-```bash
 cp .env.example .env
 ```
 
-Điền vào `.env`:
+Configure `.env` with your local MySQL credentials, catalog CSV path, and Qwen API key (OpenRouter or Alibaba Cloud):
 
 ```dotenv
 DB_HOST=localhost
 DB_PORT=3306
 DB_USER=root
-DB_PASSWORD=your_mysql_password
+DB_PASSWORD=your_password
 DB_NAME=klcn_chatbot
 
-QWEN_API_KEY=your_openrouter_or_alibaba_api_key
+QWEN_API_KEY=your_api_key
 QWEN_BASE_URL=https://openrouter.ai/api/v1
-QWEN_MODEL=qwen/qwen3.8-flash
+QWEN_MODEL=qwen/qwen-turbo
 
-CATALOG_CSV_PATH=duong_dan_toi_file_catalog.csv   # BẮT BUỘC, không có giá trị mặc định
+CATALOG_CSV_PATH=/path/to/catalog.csv
 ```
 
-> ⚠️ **Luôn chạy mọi lệnh từ thư mục gốc `System_ChatBox/`**, không `cd` vào `scripts/`/`tools/` trước — các đường dẫn tương đối trong `.env` (`CHROMA_DB_PATH`...) được tính theo thư mục đang đứng khi chạy lệnh, `cd` sai sẽ khiến chương trình tìm nhầm chỗ.
+### 2. Build Local Data & Vector Indexes (One-Time Offline Step)
 
-### Khởi tạo dữ liệu (chạy 1 lần, theo đúng thứ tự)
+Run from `ai-service/System_ChatBox/`:
 
 ```bash
-# Tạo database rỗng trước (1 lần)
-mysql -u root -p -e "CREATE DATABASE klcn_chatbot CHARACTER SET utf8mb4;"
-
-# Nạp catalog sản phẩm vào MySQL
 python scripts/import_to_mysql.py
-
-# Build chỉ mục vector cho sản phẩm (AI Matching)
 python scripts/build_vector_index.py
-
-# Build chỉ mục vector cho tên category (dịch category VI -> EN)
 python scripts/build_category_index.py
 ```
 
-### Chạy thử
+### 3. Run Unit Tests & Start the API
 
 ```bash
-# Kiểm tra kết nối Qwen
-python tools/test_qwen_api.py
+# Run unit tests
+python -m unittest discover -s tests -p "test_*.py"
 
-# Khởi động server
-uvicorn main:app --reload
+# Start FastAPI server
+uvicorn main:app --host 127.0.0.1 --port 8000 --workers 1
 ```
 
-Mở **http://127.0.0.1:8000/docs** để test qua Swagger UI.
+Interactive Swagger UI is available at `http://127.0.0.1:8000/docs`.
 
-## 🔄 Khi cập nhật dataset mới
+### Running the Web Storefront (Optional)
 
-Không cần "train lại" gì cả — hệ thống không huấn luyện model nào, chỉ **encode** (suy luận) bằng model đã có sẵn:
+```powershell
+cd web-platform
+.\mvnw.cmd test
+# Configure MySQL env vars from web-platform/.env.example, then:
+.\mvnw.cmd spring-boot:run
+```
 
-| Thay đổi | Cần chạy lại |
-|---|---|
-| Thêm/sửa dữ liệu MySQL (giá, brand...) | Không cần gì — `rule_based_filter()` đọc trực tiếp MySQL mỗi lượt chat |
-| `embedding_text` đổi (mô tả, màu...) | `python scripts/build_vector_index.py` |
-| `leaf_category` có giá trị mới | `python scripts/build_category_index.py` |
+---
 
-## ⚠️ Hạn chế đã biết
+## License
 
-- **Chưa có giao diện web** — hiện chỉ có backend API (FastAPI), test qua Swagger UI.
-- **Lịch sử hội thoại chỉ lưu trong bộ nhớ** (in-memory), mất khi restart server — bảng `conversation_sessions` đã tạo sẵn trong MySQL nhưng chưa có code ghi vào.
-- **Chưa đo Precision@K / Product Relevance Score** — bảng `evaluation_logs` đã tạo sẵn nhưng chưa có pipeline đánh giá tự động.
-- **Dữ liệu màu còn một phần chưa xác định được** (`color_status = needs_review/missing`) — do dữ liệu nguồn Amazon không đầy đủ, không phải lỗi logic.
-- **`VI_CATEGORY_HINTS`** (bảng gợi ý category cho từ tiếng Việt ngắn/mơ hồ) mới phủ ~65 từ khóa phổ biến, chưa toàn diện.
-
-## 👥 Nhóm thực hiện
-
-Khóa luận cử nhân, Khoa Công nghệ Thông tin, Trường Đại học Công Thương TP.HCM — GVHD: ThS. Nguyễn Thị Định.
+MIT License — see [LICENSE](LICENSE) for details.

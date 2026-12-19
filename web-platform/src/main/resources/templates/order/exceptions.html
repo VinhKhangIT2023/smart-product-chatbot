@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ngoại lệ thanh toán sandbox</title>
+<link rel="stylesheet" th:href="@{/css/app.css}"><script defer th:src="@{/js/admin-operations.js}" th:if="${ui.admin and !ui.restricted}"></script><script defer th:src="@{/js/orders.js}"></script></head>
+<body><th:block th:replace="~{fragments/layout :: header}"></th:block>
+<div class="role-shell ops-shell" th:classappend="${ui.restricted} ? 'restricted-shell'"><aside th:replace="~{fragments/layout :: sidebar('admin')}"></aside>
+<main id="main-content" tabindex="-1" class="admin-ops" data-admin-ops="exceptions" th:attr="data-admin-owner=${uiAdminOwner}">
+
+<div class="ops-heading"><div><p class="eyebrow">QUẢN TRỊ / ĐỐI CHIẾU SANDBOX</p><h1>Ngoại lệ thanh toán</h1><p>Đã thanh toán nhưng chưa thể thực hiện đơn demo.</p></div><button type="button" id="orders-reload">Tải lại danh sách</button></div>
+<p id="ops-status" class="ops-status" role="status" tabindex="-1"></p>
+<p class="ops-note">Danh sách chỉ có mã, số tiền, lý do và trạng thái đối chiếu. Không cấp quyền mở chi tiết đơn khách hoặc hoàn tiền.</p>
+<p id="orders-status" class="ops-status" role="status" tabindex="-1">Đang tải ngoại lệ…</p><section id="orders-content" aria-label="Ngoại lệ cần kiểm tra" data-private></section>
+<nav class="ops-pagination" aria-label="Phân trang ngoại lệ"><span id="orders-total"></span><button type="button" id="orders-previous" class="button-secondary" disabled>Trang trước</button><button type="button" id="orders-next" class="button-secondary" disabled>Trang sau</button></nav>
+<p class="ops-note">Tải lại chỉ đọc danh sách đang lưu, không gọi VNPAY. Job DONE không có nghĩa ngoại lệ đã được giải quyết.</p>
+<noscript><p class="notice">Bật JavaScript để dùng các tương tác quản trị. Các thao tác không tự gửi khi mở trang.</p></noscript>
+</main></div><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

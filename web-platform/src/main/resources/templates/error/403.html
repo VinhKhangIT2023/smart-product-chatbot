@@ -1,0 +1,5 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Chưa có quyền truy cập</title><link rel="stylesheet" th:href="@{/css/app.css}"><script th:src="@{/js/account.js}" defer></script></head>
+<body class="auth-page"><th:block th:replace="~{fragments/layout :: header}"></th:block>
+<main id="main-content" tabindex="-1"><section class="auth-result"><p class="eyebrow">THÔNG BÁO · 403</p><h1>Chưa có quyền truy cập</h1><p>Tài khoản hiện tại chưa được phép thực hiện thao tác này.</p><div class="auth-links"><a class="button button-primary" th:if="${ui.restricted}" th:href="@{/account/password}">Đổi mật khẩu</a><a class="button button-secondary" th:if="${!ui.restricted}" th:href="@{/}">Về cửa hàng</a></div></section></main>
+<footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

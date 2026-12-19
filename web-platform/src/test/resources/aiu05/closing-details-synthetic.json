@@ -1,0 +1,94 @@
+{
+  "protocol_version": 2,
+  "session_id": "48c4503a-26e3-42d5-82cf-47d4ad716747",
+  "outcome": "SUCCESS",
+  "action": "PRODUCT_DETAILS",
+  "reply": "1. AIU-03 synthetic ceramic coffee mug (40a03000-0000-4000-8000-000000000001): 25,000 VND. Hãng: Fixture Maker. Chất liệu: ceramic. Màu: catalog chưa có dữ kiện.",
+  "slots": {
+    "category": "AIU-03 Synthetic Mugs",
+    "size_space": null,
+    "price_range": null,
+    "color": null,
+    "material": null,
+    "style": null,
+    "brand": "Fixture Maker",
+    "free_text": null,
+    "product_size_text": null,
+    "retrieval_query": "AIU-03 synthetic ceramic coffee mug",
+    "item_role": null,
+    "named_size": null,
+    "excluded_brands": null,
+    "requirements": null,
+    "parent_product": null,
+    "compatible_with": null
+  },
+  "hard_constraints": [
+    "brand"
+  ],
+  "recommended_products": [
+    {
+      "product_id": "40a03000-0000-4000-8000-000000000001",
+      "content_revision": 1,
+      "catalog_version": "ec7f846b-68cc-4c08-9816-8ad216fddf29",
+      "fx_snapshot_id": null,
+      "effective_price_vnd": 25000,
+      "pricing_mode": "FIXED_VND",
+      "title": "AIU-03 synthetic ceramic coffee mug",
+      "brand": "Fixture Maker",
+      "material": "ceramic",
+      "color": null,
+      "source_price_usd": null,
+      "match_type": "hard_match",
+      "evidence": []
+    }
+  ],
+  "warnings": [
+    "RERANKER_OFF_CPU_CHECKPOINT",
+    "MISSING_CATALOG_FACTS"
+  ],
+  "trace": {
+    "engine_version": "aiu04-cpu-v1",
+    "engine_sha256": "b0eeefb7605ea52d462ceb423469ac8381a8291e30264afb9c72894403c0d033",
+    "config_epoch": "aiu04-fake-only",
+    "catalog_version": "ec7f846b-68cc-4c08-9816-8ad216fddf29",
+    "publication_revision": 6,
+    "fx_snapshot_id": "ae90d1b2-5681-4ce6-aac4-1b7d418d968e",
+    "artifact_identity": {
+      "artifact_ref": "catalog:ec7f846b-68cc-4c08-9816-8ad216fddf29/72483747-2c48-4505-8dc0-062ee5f1d71e/compact",
+      "proof_sha256": "036283fa50ce4969c7b77cd42dbe4362b1da24eef7e60b09bb805573ceacd765",
+      "retrieval_config": {
+        "b": "0.75",
+        "dimension": 384,
+        "dtype": "float32-le",
+        "fusion_window": 100,
+        "k1": "1.2",
+        "lexical": "bm25",
+        "max_tokens": 128,
+        "model_version": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2@e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+        "normalized": true,
+        "profile_version": "compact-v32-128",
+        "ranking_mode": "hybrid_rrf",
+        "reranker": "OFF_D3a_A",
+        "rrf_k": 60
+      },
+      "retrieval_code": {
+        "query.py": "d627481a3badd81df1f96b9bc2141d56bbddba8fd235e52a99c9ac7c44402c3c",
+        "retrieval.py": "8f164e67c479bd93a1297b3049b0826dc253730139c7f8cc05fd20f877b42f22",
+        "vendor/catalog_guard.py": "c40d047dcb539077c5405d858f4be69c9a661897327924628d0ee5bc10fcff81",
+        "vendor/material_mapper.py": "a96e916b42dba4c0ffbb06997043615ee3ec9a9f2c6ef9428e3edb64d47d1b94",
+        "vendor/product_profiles.py": "b6200b8e6e3b8c60f14bec4d5d110f3784c71904105399c212fb57f32c0bc275",
+        "vendor/query_constraints.py": "9ebbf7efb05fe1e93b3b577ed7b543dbfbb5b9cc133e123a34049e8b3f6085f6",
+        "vendor/size_normalization.py": "40bd680879f5f757323223ba0478f074dc330c5dc0d6f461fdc1ba6320cde0b6"
+      },
+      "model_files": "de6e70c1b70526e7b52e2e1e4ba2d80837050be713b2f070d43f86e17a139bb4"
+    },
+    "ranking_mode": "not_run",
+    "verifier_status": "NOT_RUN",
+    "evidence": [],
+    "dispatches": 0,
+    "provider_usage": [],
+    "context_revision": 2,
+    "layer": "SYNTHETIC_PROVIDER_CPU_CHECKPOINT"
+  },
+  "error_code": null
+}

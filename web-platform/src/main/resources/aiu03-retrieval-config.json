@@ -1,0 +1,27 @@
+{
+  "code_sha256": {
+    "query.py": "d627481a3badd81df1f96b9bc2141d56bbddba8fd235e52a99c9ac7c44402c3c",
+    "retrieval.py": "8f164e67c479bd93a1297b3049b0826dc253730139c7f8cc05fd20f877b42f22",
+    "vendor/catalog_guard.py": "c40d047dcb539077c5405d858f4be69c9a661897327924628d0ee5bc10fcff81",
+    "vendor/material_mapper.py": "a96e916b42dba4c0ffbb06997043615ee3ec9a9f2c6ef9428e3edb64d47d1b94",
+    "vendor/product_profiles.py": "b6200b8e6e3b8c60f14bec4d5d110f3784c71904105399c212fb57f32c0bc275",
+    "vendor/query_constraints.py": "9ebbf7efb05fe1e93b3b577ed7b543dbfbb5b9cc133e123a34049e8b3f6085f6",
+    "vendor/size_normalization.py": "40bd680879f5f757323223ba0478f074dc330c5dc0d6f461fdc1ba6320cde0b6"
+  },
+  "config": {
+    "b": "0.75",
+    "dimension": 384,
+    "dtype": "float32-le",
+    "fusion_window": 100,
+    "k1": "1.2",
+    "lexical": "bm25",
+    "max_tokens": 128,
+    "model_version": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2@e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+    "normalized": true,
+    "profile_version": "compact-v32-128",
+    "ranking_mode": "hybrid_rrf",
+    "reranker": "OFF_D3a_A",
+    "rrf_k": 60
+  },
+  "model_files_sha256": "de6e70c1b70526e7b52e2e1e4ba2d80837050be713b2f070d43f86e17a139bb4"
+}

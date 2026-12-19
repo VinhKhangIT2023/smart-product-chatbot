@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chưa thể xử lý thao tác quản trị</title>
+<link rel="stylesheet" th:href="@{/css/app.css}"><script defer th:src="@{/js/admin-operations.js}" th:if="${ui.admin and !ui.restricted}"></script></head>
+<body><th:block th:replace="~{fragments/layout :: header}"></th:block>
+<div class="role-shell ops-shell" th:classappend="${ui.restricted} ? 'restricted-shell'"><aside th:replace="~{fragments/layout :: sidebar('admin')}"></aside>
+<main id="main-content" tabindex="-1" class="admin-ops" data-admin-ops="error" th:attr="data-admin-owner=${uiAdminOwner}">
+
+<section class="ops-panel ops-error-card"><p class="eyebrow" th:text="|QUẢN TRỊ · ${status == null ? 'LỖI' : status}|"></p><h1>Chưa thể xử lý thao tác</h1>
+<p th:text="${message}">Vui lòng kiểm tra lại thông tin.</p><p>Chưa tự gửi lại yêu cầu. Nếu vừa gửi thao tác và chưa rõ kết quả, đọc dữ liệu hiện tại để đối chiếu trước khi quyết định.</p>
+<div class="ops-actions"><a class="button button-secondary" th:href="${returnUrl == '/admin/products' or returnUrl == '/admin/categories' or returnUrl == '/admin/media' or returnUrl == '/admin/statistics' or returnUrl == '/admin/payment-exceptions'} ? ${returnUrl} : @{/admin/users}" th:text="${returnLabel == null ? 'Tải lại danh sách tài khoản' : returnLabel}"></a><a class="button button-secondary" th:if="${!ui.restricted}" th:href="@{/}">Về cửa hàng</a></div>
+<p>Mật khẩu tạm không được giữ hoặc hiển thị lại ở màn lỗi.</p></section><p id="ops-status" class="ops-status" role="status"></p>
+<noscript><p class="notice">Bật JavaScript để dùng các tương tác quản trị. Các thao tác không tự gửi khi mở trang.</p></noscript>
+</main></div><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

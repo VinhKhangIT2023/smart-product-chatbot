@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"><body>
+<article th:fragment="card(product)" class="product-card" th:attr="data-product-card=${product.product_id}">
+  <a class="product-image" th:href="@{/products/{id}(id=${product.product_id})}" th:attr="aria-label=|Xem chi tiết ${product.title}|"><span class="product-placeholder"><svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="7" y="7" width="34" height="34" rx="6"/><circle cx="17" cy="17" r="3"/><path d="m8 33 10-10 8 8 6-6 9 9"/></svg><span>Chưa có ảnh sản phẩm</span></span><img th:if="${product.image_url != null}" th:src="${product.image_url}" th:alt="${product.title}" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="product-copy"><p class="product-category" th:text="${product.categoryDisplayPath()}"></p><h2><a th:href="@{/products/{id}(id=${product.product_id})}" th:text="${product.title}"></a></h2><p class="product-price" data-catalog-price th:attr="data-price=${product.effective_price_vnd}" th:text="${product.effective_price_vnd != null ? product.effective_price_vnd + ' VND' : 'Chưa có giá hợp lệ'}"></p><p class="catalog-warning" data-catalog-warning th:text="${product.warning}" role="status"></p><p class="availability-note" data-catalog-stock th:text="${product.availability == 'OUT_OF_STOCK' ? 'Hết hàng' : product.availability == 'UNAVAILABLE' ? 'Chưa thể mua sản phẩm này.' : ''}"></p>
+    <div class="product-actions"><a class="button button-secondary" th:href="@{/products/{id}(id=${product.product_id})}">Xem chi tiết</a><button type="button" th:attr="data-cart-product=${product.product_id},data-catalog-availability=${product.availability},title=${product.warning}" th:disabled="${product.availability != 'AVAILABLE'}" th:text="${product.availability == 'AVAILABLE' ? 'Thêm 1 vào giỏ' : 'Tạm chưa thể thêm vào giỏ'}"></button></div>
+  </div>
+</article>
+</body></html>

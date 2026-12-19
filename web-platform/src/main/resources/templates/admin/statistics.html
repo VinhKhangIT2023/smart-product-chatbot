@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Thống kê quản trị</title>
+<link rel="stylesheet" th:href="@{/css/app.css}"><script defer th:src="@{/js/admin-operations.js}" th:if="${ui.admin and !ui.restricted}"></script><script defer th:src="@{/js/statistics.js}"></script></head>
+<body><th:block th:replace="~{fragments/layout :: header}"></th:block>
+<div class="role-shell ops-shell" th:classappend="${ui.restricted} ? 'restricted-shell'"><aside th:replace="~{fragments/layout :: sidebar('admin')}"></aside>
+<main id="main-content" tabindex="-1" class="admin-ops" data-admin-ops="statistics" th:attr="data-admin-owner=${uiAdminOwner}">
+
+<div class="ops-heading"><div><p class="eyebrow">QUẢN TRỊ / SỐ LIỆU ĐANG LƯU</p><h1>Thống kê tư vấn và đơn sandbox</h1><p>Xem tổng hợp theo ngày UTC. Không tạo dữ liệu hoặc gọi AI khi tải thống kê.</p></div></div>
+<p id="ops-status" class="ops-status" role="status" tabindex="-1"></p>
+<form id="statistics-filter" class="ops-panel ops-date-filter" novalidate><label>Từ ngày (UTC)<input id="statistics-from" type="date" min="1000-01-01" max="9998-12-31" required aria-describedby="statistics-range-help statistics-range-error"></label><label>Đến ngày (UTC)<input id="statistics-to" type="date" min="1000-01-01" max="9998-12-31" required aria-describedby="statistics-range-help statistics-range-error"></label><button id="statistics-submit">Áp dụng khoảng ngày</button><small id="statistics-range-help">Gồm ngày đầu và cuối, tối đa 366 ngày UTC.</small><p id="statistics-range-error" class="ops-field-error" role="alert"></p></form>
+<p id="statistics-status" class="ops-status" role="status" tabindex="-1">Đang tải thống kê…</p><section id="statistics-content" aria-label="Kết quả thống kê" data-private></section>
+<details class="ops-panel ops-definitions"><summary>Cách đọc số liệu</summary><p>Feedback là lựa chọn hiện tại trên lượt nhận trong khoảng ngày; tỷ lệ phù hợp dùng tổng feedback nhận được làm mẫu số, không phải độ chính xác AI.</p><p>Timing đo HTTP AI và giải mã; không phải thời gian browser/toàn hệ thống. Hai cohort COMPLETED và UNKNOWN/REJECTED được tách riêng, P95 theo nearest-rank.</p><p>Đơn tạo theo created_at và trạng thái đang lưu; thanh toán theo succeeded_at. READY + PAYMENT_EXCEPTION bằng tổng sandbox đã xác nhận; chưa phải doanh thu thật hoặc đã giao hàng.</p><p>Precision@5, điểm phù hợp và mốc 1/3/5 lượt cần ca, nhãn và thực nghiệm riêng.</p></details>
+<noscript><p class="notice">Bật JavaScript để dùng các tương tác quản trị. Các thao tác không tự gửi khi mở trang.</p></noscript>
+</main></div><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

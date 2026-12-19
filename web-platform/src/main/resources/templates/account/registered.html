@@ -1,0 +1,5 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Đã tạo tài khoản</title><link rel="stylesheet" th:href="@{/css/app.css}"><script th:src="@{/js/account.js}" defer></script></head>
+<body class="auth-page"><th:block th:replace="~{fragments/layout :: header}"></th:block>
+<main id="main-content" tabindex="-1"><section class="auth-result"><p class="eyebrow">BƯỚC TIẾP THEO</p><h1>Đã tạo tài khoản</h1><p>Tài khoản của bạn chưa được kích hoạt. Bạn cần xác minh email trước khi đăng nhập.</p><p class="notice">Đã tiếp nhận yêu cầu gửi email xác minh. Hãy kiểm tra hộp thư và thư rác. Tiếp nhận yêu cầu chưa bảo đảm thư đã đến.</p><div class="auth-links"><a class="button button-primary" th:href="@{/auth/email/resend-verification}">Gửi lại yêu cầu</a><a class="button button-secondary" th:href="@{/auth/login}">Đăng nhập</a></div></section></main>
+<footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

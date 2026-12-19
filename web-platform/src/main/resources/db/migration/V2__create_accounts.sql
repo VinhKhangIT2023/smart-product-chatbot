@@ -1,0 +1,21 @@
+CREATE TABLE accounts (
+    id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    public_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    email_login VARCHAR(254) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    email_delivery VARCHAR(254) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    display_name VARCHAR(120) NOT NULL,
+    password_hash VARCHAR(512) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    role VARCHAR(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    locked BOOLEAN NOT NULL DEFAULT FALSE,
+    email_verified_at DATETIME(6) NULL,
+    must_change_password BOOLEAN NOT NULL DEFAULT FALSE,
+    security_revision BIGINT NOT NULL DEFAULT 0,
+    row_version BIGINT NOT NULL DEFAULT 0,
+    created_at DATETIME(6) NOT NULL,
+    updated_at DATETIME(6) NOT NULL,
+    CONSTRAINT uq_accounts_public_id UNIQUE (public_id),
+    CONSTRAINT uq_accounts_email_login UNIQUE (email_login),
+    CONSTRAINT ck_accounts_role CHECK (role IN ('MEMBER','ADMIN')),
+    CONSTRAINT ck_accounts_revision CHECK (security_revision >= 0 AND row_version >= 0),
+    CONSTRAINT ck_accounts_normalized_email CHECK (email_login = LOWER(TRIM(email_login)))
+) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;

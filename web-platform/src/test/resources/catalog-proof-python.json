@@ -1,0 +1,68 @@
+{
+  "layer": "Synthetic Python canonicalization fixture; index hash is synthetic, not actual readiness.",
+  "version": "0b6e1ba8-3d1d-4ed1-bcf3-6e496c82b2de",
+  "job": "2c45bf0d-76a9-49ed-8c77-cae8d2f4c231",
+  "hash": "b1b4a635253c7cdc5db42f8b555696422f80043a2e2351a7f9933d0cf89d89e3",
+  "manifest": "{\"chunks\":[{\"number\":0,\"sha256\":\"034d4a129ea371af65d1b4e3aca89a842b64f9d689cdae4f469342e8cdb24d07\"}],\"fx_snapshot\":null,\"job_id\":\"2c45bf0d-76a9-49ed-8c77-cae8d2f4c231\",\"parent_version\":null,\"product_count\":1,\"schema_version\":\"catalog-v1\",\"taxonomy\":[{\"category_id\":\"5cbe8f65-cdc0-4058-a40e-56bdc6cab033\",\"leaf_label\":\"Đồ bếp\",\"name\":\"Đồ bếp\",\"normalized_path\":\"Đồ bếp\",\"parent_id\":null}],\"taxonomy_count\":1}",
+  "chunk": "{\"products\":[{\"attributes\":{\"brand\":null,\"category_path\":\"Đồ bếp\",\"color\":null,\"color_needs_review\":null,\"color_raw\":null,\"color_rule\":null,\"color_status\":null,\"colors_json\":null,\"currency\":\"USD\",\"description\":null,\"details_json\":\"{\\\"key\\\":\\\"a/b\\\"}\",\"dq_flags\":null,\"embedding_text\":null,\"features\":null,\"has_image_url\":null,\"has_valid_price\":null,\"image_url\":null,\"image_url_verified\":null,\"leaf_category\":\"Đồ bếp\",\"main_category\":null,\"material\":null,\"price\":\"1.50\",\"product_dimensions_raw\":null,\"product_id\":\"B000000001\",\"size_basis\":null,\"size_confidence\":null,\"size_dim1_cm\":null,\"size_dim2_cm\":null,\"size_evidence\":null,\"size_label\":null,\"size_needs_review\":null,\"size_raw\":null,\"size_rule\":null,\"size_source\":null,\"size_status\":null,\"source_file\":null,\"source_row\":null,\"style\":null,\"title\":\"Cốc 🍚 \\\"đỏ\\\"\\n dòng \"},\"category_id\":\"5cbe8f65-cdc0-4058-a40e-56bdc6cab033\",\"content_revision\":1,\"effective_price_vnd\":99999999999999999999,\"fx_snapshot_id\":null,\"media\":[{\"position\":1,\"url\":\"https://example.com/a?x=1&y=2\"},{\"position\":0,\"url\":\"https://example.com/b\"}],\"pricing_mode\":\"FIXED_VND\",\"product_id\":\"B000000001\",\"sellable\":true,\"source\":\"DATASET1\",\"source_price_usd\":\"1.50\"}]}",
+  "proof": {
+    "proof_schema_version": "catalog-proof-v1",
+    "version": "0b6e1ba8-3d1d-4ed1-bcf3-6e496c82b2de",
+    "job_id": "2c45bf0d-76a9-49ed-8c77-cae8d2f4c231",
+    "manifest_sha256": "b1b4a635253c7cdc5db42f8b555696422f80043a2e2351a7f9933d0cf89d89e3",
+    "schema_version": "catalog-v1",
+    "product_count": 1,
+    "unique_id_count": 1,
+    "chunk_hashes": [
+      "034d4a129ea371af65d1b4e3aca89a842b64f9d689cdae4f469342e8cdb24d07"
+    ],
+    "product_index": {
+      "ref": "catalog:0b6e1ba8-3d1d-4ed1-bcf3-6e496c82b2de/9f45865c-8a6e-47b5-8524-e20eea993231/products",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "count": 1,
+      "dimension": 384,
+      "space": "cosine",
+      "model_version": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2@e8f8c211226b894fcb81acc59f3b34ba3efd5f42"
+    },
+    "category_index": {
+      "ref": "catalog:0b6e1ba8-3d1d-4ed1-bcf3-6e496c82b2de/9f45865c-8a6e-47b5-8524-e20eea993231/categories",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "count": 1,
+      "dimension": 384,
+      "space": "cosine",
+      "model_version": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2@e8f8c211226b894fcb81acc59f3b34ba3efd5f42"
+    },
+    "catalog": {
+      "sha256": "5bac89aae438d7d0f6b103150b74ac7bda077fe9eaa9a4b0de2f3809f5d4a833",
+      "full_content_validation": "PASS"
+    },
+    "pricing": {
+      "fx_snapshot_id": null,
+      "sha256": "915b98a6d4c0e855ddd48c097f7ce765ba927692aa5f47df99367e1c150a7987",
+      "rounding": "HALF_UP",
+      "max_age_hours": 72,
+      "eligibility_rechecked_at_query": true
+    },
+    "taxonomy": {
+      "count": 1,
+      "sha256": "44ce01a1a0a4dab389278026c9249021cf6dc877ff05c126218e8befc9e7a759",
+      "duplicate_leaf_labels": []
+    },
+    "queries": {
+      "products": {
+        "outcome": "PASS",
+        "ids": [
+          "B000000001"
+        ],
+        "cosine_distance_checked": true
+      },
+      "categories": {
+        "outcome": "PASS",
+        "ids": [
+          "5cbe8f65-cdc0-4058-a40e-56bdc6cab033"
+        ],
+        "cosine_distance_checked": true
+      }
+    }
+  }
+}

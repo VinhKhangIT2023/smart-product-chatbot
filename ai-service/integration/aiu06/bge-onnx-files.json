@@ -1,0 +1,1 @@
+{"backend":"onnxruntime","files":{"bge-fp32.onnx":{"bytes":4121995,"sha256":"90065b6c21393355dc1c9c6f7212f8e4f2259022ccf9bf73b5b4e7c52d0f0178"},"bge-fp32.onnx.data":{"bytes":2271088656,"sha256":"7b5cf09ea9468a554c812ace70d1956f2969fdf04dc46e46c2beb303bfa7bd4f"}},"opset":18,"runtime_version":"1.31.0"}

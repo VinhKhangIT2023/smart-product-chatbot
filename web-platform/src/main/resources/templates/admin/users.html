@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quản trị tài khoản</title>
+<link rel="stylesheet" th:href="@{/css/app.css}"><script defer th:src="@{/js/admin-operations.js}" th:if="${ui.admin and !ui.restricted}"></script><script defer th:src="@{/js/admin-users.js}"></script></head>
+<body><th:block th:replace="~{fragments/layout :: header}"></th:block>
+<div class="role-shell ops-shell" th:classappend="${ui.restricted} ? 'restricted-shell'"><aside th:replace="~{fragments/layout :: sidebar('admin')}"></aside>
+<main id="main-content" tabindex="-1" class="admin-ops" data-admin-ops="users" th:attr="data-admin-owner=${uiAdminOwner}">
+
+<div class="ops-heading"><div><p class="eyebrow">QUẢN TRỊ / QUYỀN TRUY CẬP</p><h1>Tài khoản</h1><p>Tìm tài khoản, tạo tài khoản mới và quản lý vai trò trong quyền hiện có.</p></div><button type="button" id="user-create-open" disabled>+ Tạo tài khoản</button></div>
+<p id="ops-status" class="ops-status" role="status" tabindex="-1"></p>
+<form id="ops-csrf" method="post" th:action="@{/admin/users}" hidden></form>
+<section id="user-create-panel" class="ops-panel" aria-labelledby="create-heading" hidden data-private>
+<h2 id="create-heading">Tạo tài khoản</h2><p>Tài khoản mới chưa xác minh email và phải đổi mật khẩu tạm. Thư xác minh không chứa mật khẩu.</p>
+<form id="user-create-form" method="post" th:action="@{/admin/users}" novalidate autocomplete="off">
+<div class="ops-field-grid"><label>Email<input type="email" name="email" maxlength="254" required autocomplete="off" aria-describedby="user-email-error"><span id="user-email-error" class="ops-field-error"></span></label>
+<label>Tên hiển thị<input name="display_name" maxlength="240" required autocomplete="off" aria-describedby="user-name-error"><span id="user-name-error" class="ops-field-error"></span></label>
+<label>Mật khẩu tạm<input type="password" name="temporary_password" maxlength="256" required autocomplete="new-password" aria-describedby="password-help user-password-error"><small id="password-help">8–128 ký tự. Không dùng mật khẩu Google hoặc App Password.</small><span id="user-password-error" class="ops-field-error"></span></label>
+<label>Vai trò<select name="role"><option value="MEMBER">Thành viên</option><option value="ADMIN">Quản trị viên</option></select></label></div>
+<div class="ops-actions"><button id="user-create-submit" disabled>Tạo tài khoản và yêu cầu xác minh</button><button type="button" class="button-secondary" id="user-create-close">Đóng và xóa mật khẩu</button></div></form>
+<p id="user-create-status" class="ops-status" role="status" tabindex="-1"></p>
+<button type="button" class="button-secondary" id="user-create-review" hidden>Đọc lại danh sách trước khi quyết định</button>
+</section>
+<form id="user-filter" class="ops-panel ops-filters" method="get" th:action="@{/admin/users}">
+<label class="ops-wide">Email hoặc tên<input name="keyword" maxlength="200" th:value="${filter.keyword}" placeholder="Nhập email hoặc tên"></label>
+<label>Vai trò<select name="role"><option value="">Tất cả</option><option value="MEMBER" th:selected="${filter.role == 'MEMBER'}">Thành viên</option><option value="ADMIN" th:selected="${filter.role == 'ADMIN'}">Quản trị viên</option></select></label>
+<label>Trạng thái khóa<select name="locked"><option value="">Tất cả</option><option value="false" th:selected="${filter.locked == false}">Không khóa</option><option value="true" th:selected="${filter.locked == true}">Đã khóa</option></select></label>
+<label>Xác minh email<select name="verified"><option value="">Tất cả</option><option value="false" th:selected="${filter.verified == false}">Chưa xác minh</option><option value="true" th:selected="${filter.verified == true}">Đã xác minh</option></select></label>
+<input type="hidden" name="size" th:value="${users.size}"><div class="ops-actions ops-wide"><button>Áp dụng</button><a th:href="@{/admin/users}">Xóa bộ lọc</a></div></form>
+<div id="users-region" data-private>
+<div class="ops-result"><strong th:text="|${users.total} tài khoản · ${#lists.size(users.items)} dòng trên trang này|"></strong><span>Sắp theo mã nội bộ, không phải mới nhất</span></div>
+<div class="ops-table-wrap ops-panel" tabindex="0" role="region" aria-label="Danh sách tài khoản, có thể cuộn ngang"><table class="ops-table user-table"><caption class="sr-only">Tài khoản trong bộ lọc hiện tại</caption>
+<thead><tr><th>Email và tên</th><th>Vai trò</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>
+<tr th:each="user : ${users.items}" th:attr="data-user-id=${user.id},data-email=${user.email},data-display-name=${user.display_name},data-role=${user.role},data-locked=${user.locked}">
+<td><strong th:text="${user.email}"></strong><small th:text="${user.display_name}"></small></td><td th:text="${user.role == 'ADMIN' ? 'Quản trị viên' : 'Thành viên'}"></td>
+<td><span class="ops-badge" th:classappend="${user.locked} ? 'warning'" th:text="${user.locked ? 'Đã khóa' : 'Không khóa'}"></span><span class="ops-badge" th:text="${user.verified ? 'Đã xác minh email' : 'Chưa xác minh email'}"></span><span class="ops-badge" th:if="${user.must_change_password}">Phải đổi mật khẩu</span></td>
+<td><div class="ops-row-actions"><form class="user-action" method="post" data-action="role" th:action="@{/admin/users/{id}/role(id=${user.id})}"><input type="hidden" name="expected_security_revision" th:value="${user.security_revision}"><input type="hidden" name="role" th:value="${user.role}"><button type="button" data-user-open class="button-secondary" disabled>Đổi quyền</button></form>
+<form class="user-action" method="post" th:attr="data-action=${user.locked ? 'unlock' : 'lock'}" th:action="@{/admin/users/{id}/{action}(id=${user.id},action=${user.locked ? 'unlock' : 'lock'})}"><input type="hidden" name="expected_security_revision" th:value="${user.security_revision}"><button type="button" data-user-open class="button-secondary" disabled th:text="${user.locked ? 'Mở khóa' : 'Khóa tài khoản'}"></button></form></div></td></tr>
+<tr th:if="${#lists.isEmpty(users.items)}"><td colspan="4"><h2>Không tìm thấy tài khoản phù hợp</h2><p>Thử thay điều kiện hoặc xóa bộ lọc.</p><a th:href="@{/admin/users}">Xem danh sách từ đầu</a></td></tr>
+</tbody></table></div>
+<nav class="ops-pagination" aria-label="Phân trang"><span th:text="|Trang ${users.page + 1}|"></span><a class="button button-secondary" th:if="${users.page > 0}" th:href="@{/admin/users(keyword=${filter.keyword},role=${filter.role},locked=${filter.locked},verified=${filter.verified},page=${users.page - 1},size=${users.size})}">Trang trước</a><a class="button button-secondary" th:if="${(users.page + 1L) * users.size < users.total}" th:href="@{/admin/users(keyword=${filter.keyword},role=${filter.role},locked=${filter.locked},verified=${filter.verified},page=${users.page + 1},size=${users.size})}">Trang sau</a></nav></div>
+<p class="ops-note">Không thể khóa hoặc hạ quyền quản trị viên cuối có thể đăng nhập. ADMIN chưa xác minh chưa được tính là người thay thế.</p>
+<dialog id="user-dialog" aria-labelledby="user-dialog-title"><div class="ops-dialog-head"><h2 id="user-dialog-title"></h2><button type="button" class="button-secondary" data-user-close aria-label="Đóng hộp thoại">×</button></div><div id="user-dialog-body" data-private></div></dialog>
+<noscript><p class="notice">Bật JavaScript để dùng các tương tác quản trị. Các thao tác không tự gửi khi mở trang.</p></noscript>
+</main></div><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

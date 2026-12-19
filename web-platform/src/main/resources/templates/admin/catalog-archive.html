@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Xác nhận thao tác catalog</title><link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<th:block th:replace="~{fragments/layout :: header}"></th:block>
+<div class="role-shell catalog-admin-shell">
+<aside th:replace="~{fragments/layout :: sidebar('admin')}"></aside>
+<main id="main-content" tabindex="-1" class="catalog-admin">
+<section class="catalog-panel">
+  <h1 th:text="${alreadyArchived ? 'Mục đã xóa' : (product != null ? 'Xóa sản phẩm?' : 'Xóa danh mục?')}"></h1>
+  <p><strong th:text="${itemName}"></strong></p>
+  <p th:unless="${alreadyArchived}">Mục này sẽ bị gỡ khỏi catalog. Hệ thống giữ lại dữ liệu để tra cứu trong bộ lọc Đã xóa.</p>
+  <p th:if="${product != null and !alreadyArchived}">Cửa hàng sẽ chặn mua mới ngay. Lịch sử đơn hàng được giữ và kết quả gợi ý AI sẽ cập nhật khi đồng bộ.</p>
+  <p th:if="${category != null and !alreadyArchived}">Danh mục phải trống. Hãy chuyển hoặc xóa các sản phẩm và danh mục con đang dùng trước.</p>
+  <div class="catalog-actions">
+    <a class="button button-secondary" th:href="${product != null} ? @{/admin/products} : @{/admin/categories}"
+       th:text="${alreadyArchived ? 'Quay lại' : 'Hủy'}">Hủy</a>
+    <form th:if="${product != null and !alreadyArchived}" method="post" th:action="@{/admin/products/{id}/archive(id=${product.product_id})}">
+      <input type="hidden" name="expected_revision" th:value="${product.revision}">
+      <button>Xác nhận xóa</button>
+    </form>
+    <form th:if="${category != null and !alreadyArchived}" method="post" th:action="@{/admin/categories/{id}/archive(id=${category.category_id})}">
+      <button>Xác nhận xóa</button>
+    </form>
+  </div>
+</section>
+</main>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

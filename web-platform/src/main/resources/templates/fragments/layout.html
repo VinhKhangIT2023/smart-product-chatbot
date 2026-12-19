@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"><body>
+<th:block th:fragment="header">
+  <a class="skip-link" href="#main-content">Đến nội dung chính</a>
+  <header class="store-header" th:classappend="${ui.restricted} ? 'restricted-header'">
+    <a class="store-brand" th:if="${!ui.restricted}" th:href="@{/}"><span class="brand-mark" aria-hidden="true">T</span><span>Tư vấn sản phẩm<small>Khám phá theo nhu cầu của bạn</small></span></a>
+    <span class="store-brand" th:if="${ui.restricted}">Tư vấn sản phẩm</span>
+    <form class="store-search" method="get" th:action="@{/products}" th:if="${!ui.restricted}"><label class="sr-only" for="site-search">Tìm sản phẩm</label><input id="site-search" name="keyword" type="search" maxlength="200" placeholder="Bạn đang tìm sản phẩm gì?"><button type="submit" aria-label="Tìm sản phẩm">Tìm</button></form>
+    <div class="header-links" th:if="${!ui.restricted}"><a class="header-ai" th:href="@{/chat}"><span aria-hidden="true">✦</span> Tư vấn AI</a><a class="header-cart" th:href="@{/cart}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 3h3l2.5 12h12l2-9H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>Giỏ hàng</a><a th:unless="${ui.authenticated}" th:href="@{/auth/login}">Đăng nhập</a><a th:unless="${ui.authenticated}" th:href="@{/auth/register}">Đăng ký</a>
+      <details class="account-menu" th:if="${ui.authenticated}"><summary>Tài khoản</summary><div><a th:href="@{/account/orders}">Đơn của tôi</a><a th:href="@{/account/conversations}">Lịch sử tư vấn</a><a th:href="@{/account/password}">Đổi mật khẩu</a><a th:if="${ui.admin}" th:href="@{/admin/users}">Quản trị</a><form method="post" th:action="@{/auth/logout}"><button type="submit" class="button-secondary">Đăng xuất</button></form></div></details>
+    </div>
+    <form th:if="${ui.restricted}" method="post" th:action="@{/auth/logout}"><button type="submit">Đăng xuất</button></form>
+  </header>
+  <nav class="store-nav" aria-label="Điều hướng chính" th:if="${!ui.restricted}"><a th:href="@{/}" th:attr="aria-current=${ui.path == '/' ? 'page' : null}">Trang chủ</a><a th:href="@{/products}" th:attr="aria-current=${#strings.startsWith(ui.path, '/products') ? 'page' : null}">Tất cả sản phẩm</a><a class="ai-entry" th:href="@{/chat}" th:attr="aria-current=${ui.path == '/chat' ? 'page' : null}">Tư vấn AI <span aria-hidden="true">↗</span></a></nav>
+  <th:block th:if="${!ui.restricted and (ui.path == '/' or #strings.startsWith(ui.path, '/products') or ui.path == '/account/conversations' or ui.path == '/cart')}" th:insert="~{fragments/assistant :: assistant(false)}"></th:block>
+</th:block>
+<aside th:fragment="sidebar(kind)" class="role-sidebar" th:if="${!ui.restricted}" th:attr="aria-label=${kind == 'admin' ? 'Điều hướng quản trị' : 'Tài khoản của tôi'}">
+  <details open><summary th:text="${kind == 'admin' ? 'Quản trị cửa hàng' : 'Tài khoản của tôi'}"></summary>
+    <nav th:if="${kind == 'admin' and ui.admin}"><a th:href="@{/admin/products}" th:attr="aria-current=${#strings.startsWith(ui.path, '/admin/products') ? 'page' : null}">Sản phẩm</a><a th:if="${ui.mediaEnabled}" th:href="@{/admin/media}" th:attr="aria-current=${ui.path == '/admin/media' ? 'page' : null}">Ảnh sản phẩm</a><a th:href="@{/admin/users}" th:attr="aria-current=${ui.path == '/admin/users' ? 'page' : null}">Tài khoản</a><a th:href="@{/admin/statistics}" th:attr="aria-current=${ui.path == '/admin/statistics' ? 'page' : null}">Thống kê</a><a th:href="@{/admin/payment-exceptions}" th:attr="aria-current=${ui.path == '/admin/payment-exceptions' ? 'page' : null}">Ngoại lệ thanh toán</a></nav>
+    <nav th:if="${kind == 'member' and ui.authenticated}"><a th:href="@{/account/orders}" th:attr="aria-current=${#strings.startsWith(ui.path, '/account/orders') ? 'page' : null}">Đơn của tôi</a><a th:href="@{/account/conversations}" th:attr="aria-current=${ui.path == '/account/conversations' ? 'page' : null}">Lịch sử tư vấn</a><a th:href="@{/account/password}" th:attr="aria-current=${ui.path == '/account/password' ? 'page' : null}">Đổi mật khẩu</a></nav>
+    <a th:href="@{/}">← Về cửa hàng</a><form method="post" th:action="@{/auth/logout}" th:if="${ui.authenticated}"><button type="submit" class="button-secondary">Đăng xuất</button></form>
+  </details>
+</aside>
+<footer th:fragment="footer" class="store-footer" th:if="${!ui.restricted}"><strong>Tư vấn sản phẩm</strong><p>Khám phá sản phẩm. Tham khảo tư vấn. Chủ động lựa chọn.</p>
+  <p th:if="${ui.path == '/' or #strings.startsWith(ui.path, '/products') or ui.path == '/cart' or ui.path == '/checkout'}"><a href="https://www.exchangerate-api.com" rel="noreferrer" lang="en">Rates By Exchange Rate API</a></p>
+</footer>
+</body></html>
